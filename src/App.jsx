@@ -13,13 +13,21 @@ const ADMIN_PW = "!2Dldudgh";
 
 // 하드코딩 데이터 제거 — Google Sheets 데이터만 사용
 
+const ROUND_START_YEAR = 2025, ROUND_START_MONTH = 11; // 1회차 = 2025년 11월
+
 const ROUND_LABELS = Array.from({length:TOTAL_ROUNDS},(_,i)=>{
-  const startYear=25, startMonth=11;
-  const total = startMonth-1+i;
-  const y = startYear + Math.floor(total/12);
+  const total = ROUND_START_MONTH-1+i;
+  const y = ROUND_START_YEAR + Math.floor(total/12);
   const mo = (total%12)+1;
-  return `'${String(y).padStart(2,'0')}.${String(mo).padStart(2,'0')}`;
+  return `'${String(y%100).padStart(2,'0')}.${String(mo).padStart(2,'0')}`;
 });
+
+// 오늘 날짜 기준 현재 회차(월 단위 진행) 계산
+function getCurrentRound() {
+  const now = new Date();
+  const monthsElapsed = (now.getFullYear()-ROUND_START_YEAR)*12 + (now.getMonth()+1-ROUND_START_MONTH);
+  return Math.min(Math.max(monthsElapsed+1, 1), TOTAL_ROUNDS);
+}
 
 
 
@@ -340,7 +348,7 @@ export default function App() {
   const stockReturn = stockInvested > 0 ? ((stockProfit/stockInvested)*100).toFixed(2) : "0";
   const depositTotal = deposits ? deposits.reduce((s,d)=>s+d.maturityAmount,0) : 0;
   const tossBalance = totalCollected - stockInvested - (deposits ? deposits.reduce((s,d)=>s+d.amount,0) : 0);
-  const currentProgress = 5;
+  const currentProgress = getCurrentRound();
   const progressPct = ((currentProgress/TOTAL_ROUNDS)*100).toFixed(1);
 
   const togglePayment = (member, round) => {
